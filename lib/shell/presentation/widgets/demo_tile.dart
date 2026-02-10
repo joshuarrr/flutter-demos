@@ -33,7 +33,7 @@ class DemoTile extends StatelessWidget {
           Icons.chevron_right,
           color: theme.colorScheme.onSurface,
         ),
-        onTap: () => context.go(descriptor.routePath),
+        onTap: () => context.push(descriptor.routePath),
       ),
     );
   }
