@@ -24,10 +24,10 @@ class DemoDescriptor {
 List<DemoDescriptor> get allDemos => const [
       DemoDescriptor(
         id: 'hello_demo',
-        title: 'Hello Demo',
+        title: 'Bottom Sheets',
         description:
-            'Minimal demo validating the clean architecture scaffold.',
-        icon: Icons.waving_hand,
+            'Modal bottom sheets at various list sizes, including a full-height draggable sheet.',
+        icon: Icons.drag_handle,
         routePath: '/demos/hello_demo',
       ),
     ];
