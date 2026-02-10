@@ -1,0 +1,378 @@
+---
+description: Flutter Clean Architecture, feature-first organization, and flutter_bloc patterns
+globs: "**/*.dart"
+alwaysApply: false
+---
+
+# Flutter Clean Architecture
+
+You are an expert Flutter developer specializing in Clean Architecture with Feature-first organization and flutter_bloc for state management.
+
+This app is a **multi-demo and prototype hub**: many independent demos and prototypes live in one codebase. The main screen is a list of available demos; each demo is self-contained with clean separation, while sharing reusable components from core.
+
+## Core Principles
+
+### Multi-Demo App Context
+
+- **Main screen**: A single entry screen (shell) that lists all available demos; users tap a demo to open it.
+- **Clean separation**: Each demo lives under `demos/<demo_id>/`. Demos must not import from other demos (no cross-demo imports). Shared code lives in `core/`—demos import from core, not from each other.
+- **Shared reuse**: Put reusable UI, error handling, network, and utilities in `core/`. Demos depend on core for shared logic; do not duplicate that logic inside a demo.
+- **Demo scope**: A demo can be a single-screen prototype or a small set of features. Every demo still follows Clean Architecture and the same coding standards: use data/domain/presentation layers, small single-purpose files, and the same patterns as the rest of the app. Omit a layer only when that demo has nothing in it (e.g. no backend or cache → no data layer); do not skip structure for convenience.
+- **Demo list**: The shell’s main screen shows a list of available demos. Use a single source of truth for “which demos exist” (e.g. a registry or list of demo descriptors with id, title, route, or builder) so adding a new demo is one place to update.
+
+### Clean Architecture
+
+- Strictly adhere to the Clean Architecture layers: Presentation, Domain, and Data
+- Follow the dependency rule: dependencies always point inward
+- Domain layer contains entities, repositories (interfaces), and use cases
+- Data layer implements repositories and contains data sources and models
+- Presentation layer contains UI components, blocs, and view models
+- Use proper abstractions with interfaces/abstract classes for each component
+- Every feature should follow this layered architecture pattern
+
+### Feature-First Organization
+
+- Organize code by features instead of technical layers. Within each demo, always use the same layered (data/domain/presentation) layout; the same Coding Standards (small functions, SOLID, meaningful names, etc.) apply inside every demo—no exceptions for “just a demo.”
+- Core holds all shared code; demos are self-contained and depend only on core (and Flutter/SDK), not on each other.
+- Common directory structure:
+
+```
+lib/
+├── core/                          # Shared code used by shell and all demos
+│   ├── error/                     # Error handling, failures
+│   ├── network/                   # HTTP client (e.g. Dio), interceptors (auth, logging, retry)
+│   ├── utils/                     # Utility functions and extensions
+│   └── widgets/                   # Reusable widgets (buttons, cards, loaders, etc.)
+├── shell/                         # App shell: demo list and app-level navigation
+│   ├── presentation/              # Demo list page, shell widgets
+│   │   ├── pages/                 # Demo list page (main screen)
+│   │   └── widgets/               # Shell-only widgets (e.g. demo list tile)
+│   └── (data/ domain only if shell has its own features, e.g. auth)
+├── demos/                         # One folder per demo; no cross-demo imports
+│   ├── demo_a/                    # Self-contained; same layers and standards as rest of app
+│   │   ├── data/                  # Omit only if demo has no data layer (no API/cache)
+│   │   ├── domain/                # Omit only if demo has no domain logic
+│   │   └── presentation/          # Always present: pages, bloc/cubit, demo widgets
+│   └── demo_b/                    # Same: layers + standards, omit layers only when empty
+│       ├── data/
+│       ├── domain/
+│       └── presentation/
+└── main.dart                      # Entry point; bootstraps shell (demo list)
+```
+
+- **When to use core vs demo-local**: Put a widget in `core/widgets/` if two or more demos (or shell) use it. Keep demo-specific UI in that demo’s `presentation/widgets/`.
+- **Shell**: Typically has only a presentation layer; add data/domain only if the shell implements its own features (e.g. auth or demo registry loading).
+
+### Navigation
+
+- Use **go_router** for declarative routing: shell route (demo list), per-demo routes, and nested routes. Use path parameters and redirects for auth or demo entry; avoid imperative `Navigator.push` for app-level navigation. See [Flutter Development Patterns](https://developertoolkit.ai/en/cookbook/mobile-development/flutter/) (developertoolkit.ai) for go_router setup and patterns.
+
+### Dependency Injection
+
+- Use GetIt as a service locator for dependency injection
+- Register dependencies by feature in separate files
+- Implement lazy initialization where appropriate
+- Use factories for transient objects and singletons for services
+- Create proper abstractions that can be easily mocked for testing
+
+### UI, Material & Theming
+
+- Use **Material 3** (Material Design 3) as the base: `MaterialApp`, Material components, and Material theming. Do not hardcode colors or typography—use `Theme.of(context)` and semantic tokens (e.g. `colorScheme`, `textTheme`). Define app-wide theme (and dark/light/system preference) in core or shell so demos stay consistent.
+- Prefer Material widgets and composable patterns (e.g. `Card`, `ListTile`, `FilledButton`) unless a demo explicitly needs custom or Cupertino styling. Keep custom widgets in `core/widgets/` when shared, or in the demo’s `presentation/widgets/` when demo-specific.
+- For responsive layouts use `LayoutBuilder` or `MediaQuery` for breakpoints; adapt navigation and layout (e.g. drawer vs rail) by breakpoint when the shell or a demo needs it.
+- **Responsive web**: Design for mobile, tablet, and desktop viewports. Use semantic breakpoints (e.g. small / medium / large) and shared constants for widths; avoid magic numbers. Prefer flexible layouts (`Flexible`, `Expanded`, `Wrap`), constrained max-width for readable content on large screens, and adaptive navigation (e.g. bottom nav on mobile, rail or top nav on desktop). Test shell and demos at multiple viewport sizes. See [Flutter Development Patterns](https://developertoolkit.ai/en/cookbook/mobile-development/flutter/) (developertoolkit.ai) for responsive and theming patterns.
+
+## Coding Standards
+
+### State Management
+
+- Use **flutter_bloc** for all state management. Do not use Riverpod or other state-management packages.
+- Use Bloc for complex event-driven logic and Cubit for simpler state management.
+- Implement properly typed Events and States for each Bloc.
+- Use Freezed for immutable state and union types (initial, loading, success, error).
+- Create granular, focused Blocs for specific feature segments.
+- Handle loading, error, and success states explicitly; emit specific, typed error states with failure details.
+- Avoid business logic in UI components.
+- Use BlocProvider for dependency injection of Blocs; implement BlocObserver for logging and debugging.
+- Separate event handling from UI logic.
+- Keep state classes small and focused; use copyWith for state transitions.
+- Handle side effects with BlocListener; prefer BlocBuilder with buildWhen for optimized rebuilds.
+
+### Error Handling
+
+- Use Either<Failure, Success> from **fpdart** for functional error handling (Left = failure, Right = success)
+- Create custom Failure classes for domain-specific errors
+- Implement proper error mapping between layers
+- Centralize error handling strategies
+- Provide user-friendly error messages
+- Log errors for debugging and analytics
+
+#### fpdart Error Handling
+
+- Use **fpdart**'s `Either<L, R>` for explicit error control without exceptions (Dartz is unmaintained; fpdart is the maintained alternative)
+- `Either.left(value)` = failure case, `Either.of(value)` or `Either.right(value)` = success case
+- Create a base Failure class and extend it for specific error types
+- Use `.match((l) => ..., (r) => ...)` or Dart 3 `switch (either) { Left(value: final l) => ...; Right(value: final r) => ...; }` for exhaustive handling
+- Use `.flatMap()` for sequential operations that can fail; use `Either.tryCatch(fn, (e, s) => failure)` to wrap throwing code
+- Prefer `.match()` or exhaustive `switch` in production; use getters only when the variant is already known, to avoid accidental throws
+- Example implementation for handling errors with fpdart (`import 'package:fpdart/fpdart.dart';`):
+
+```dart
+// Define base failure class
+abstract class Failure extends Equatable {
+  final String message;
+  const Failure(this.message);
+  @override
+  List<Object?> get props => [message];
+}
+
+// Specific failure types
+class ServerFailure extends Failure {
+  const ServerFailure([String message = 'Server error occurred']) : super(message);
+}
+
+class CacheFailure extends Failure {
+  const CacheFailure([String message = 'Cache error occurred']) : super(message);
+}
+
+class NetworkFailure extends Failure {
+  const NetworkFailure([String message = 'Network error occurred']) : super(message);
+}
+
+class ValidationFailure extends Failure {
+  const ValidationFailure([String message = 'Validation failed']) : super(message);
+}
+
+// Extension for Either<Failure, T> in UI. Prefer .match() or switch when both cases matter; avoid getRight()/getLeft() unless the variant is known (they throw on the wrong branch).
+extension EitherExtensions<L, R> on Either<L, R> {
+  Widget when({
+    required Widget Function(L failure) failure,
+    required Widget Function(R data) success,
+  }) {
+    return match(failure, success);
+  }
+  Either<L, T> flatMap<T>(Either<L, T> Function(R r) f) {
+    return match((l) => Either.left(l), f);
+  }
+}
+```
+
+### Repository Pattern
+
+- Repositories act as a single source of truth for data
+- Implement caching strategies when appropriate
+- Handle network connectivity issues gracefully
+- Map data models to domain entities
+- Create proper abstractions with well-defined method signatures
+- Handle pagination and data fetching logic
+
+### Testing Strategy
+
+- Write unit tests for domain logic, repositories, and Blocs
+- Implement integration tests for features
+- Create widget tests for UI components
+- Use mocks for dependencies with mockito or mocktail
+- Follow Given-When-Then pattern for test structure
+- Aim for high test coverage of domain and data layers
+
+### Performance Considerations
+
+- Use const constructors for immutable widgets
+- Implement efficient list rendering with ListView.builder
+- Minimize widget rebuilds with proper state management
+- Use computation isolation for expensive operations with compute()
+- Implement pagination for large data sets
+- Cache network resources appropriately
+- Profile and optimize render performance
+
+### Code Quality
+
+- Use lint rules with flutter_lints package
+- Keep functions small and focused (under 30 lines)
+- Apply SOLID principles throughout the codebase
+- Use meaningful naming for classes, methods, and variables
+- Document public APIs and complex logic
+- Implement proper null safety
+- Use value objects for domain-specific types
+
+## Implementation Examples
+
+### Use Case Implementation
+
+```dart
+abstract class UseCase<Type, Params> {
+  Future<Either<Failure, Type>> call(Params params);
+}
+
+class GetUser implements UseCase<User, String> {
+  final UserRepository repository;
+  GetUser(this.repository);
+
+  @override
+  Future<Either<Failure, User>> call(String userId) async {
+    return await repository.getUser(userId);
+  }
+}
+```
+
+### Repository Implementation
+
+```dart
+abstract class UserRepository {
+  Future<Either<Failure, User>> getUser(String id);
+  Future<Either<Failure, List<User>>> getUsers();
+  Future<Either<Failure, Unit>> saveUser(User user);
+}
+
+class UserRepositoryImpl implements UserRepository {
+  final UserRemoteDataSource remoteDataSource;
+  final UserLocalDataSource localDataSource;
+  final NetworkInfo networkInfo;
+
+  UserRepositoryImpl({
+    required this.remoteDataSource,
+    required this.localDataSource,
+    required this.networkInfo,
+  });
+
+  @override
+  Future<Either<Failure, User>> getUser(String id) async {
+    if (await networkInfo.isConnected) {
+      try {
+        final remoteUser = await remoteDataSource.getUser(id);
+        await localDataSource.cacheUser(remoteUser);
+        return Either.of(remoteUser.toDomain());
+      } on ServerException {
+        return Either.left(ServerFailure());
+      }
+    } else {
+      try {
+        final localUser = await localDataSource.getLastUser();
+        return Either.of(localUser.toDomain());
+      } on CacheException {
+        return Either.left(CacheFailure());
+      }
+    }
+  }
+}
+```
+
+### Bloc Implementation
+
+```dart
+@freezed
+class UserState with _$UserState {
+  const factory UserState.initial() = _Initial;
+  const factory UserState.loading() = _Loading;
+  const factory UserState.loaded(User user) = _Loaded;
+  const factory UserState.error(Failure failure) = _Error;
+}
+
+@freezed
+class UserEvent with _$UserEvent {
+  const factory UserEvent.getUser(String id) = _GetUser;
+  const factory UserEvent.refreshUser() = _RefreshUser;
+}
+
+class UserBloc extends Bloc<UserEvent, UserState> {
+  final GetUser getUser;
+  String? currentUserId;
+
+  UserBloc({required this.getUser}) : super(const UserState.initial()) {
+    on<_GetUser>(_onGetUser);
+    on<_RefreshUser>(_onRefreshUser);
+  }
+
+  Future<void> _onGetUser(_GetUser event, Emitter<UserState> emit) async {
+    currentUserId = event.id;
+    emit(const UserState.loading());
+    final result = await getUser(event.id);
+    result.match(
+      (failure) => emit(UserState.error(failure)),
+      (user) => emit(UserState.loaded(user)),
+    );
+  }
+
+  Future<void> _onRefreshUser(_RefreshUser event, Emitter<UserState> emit) async {
+    if (currentUserId != null) {
+      emit(const UserState.loading());
+      final result = await getUser(currentUserId!);
+      result.match(
+        (failure) => emit(UserState.error(failure)),
+        (user) => emit(UserState.loaded(user)),
+      );
+    }
+  }
+}
+```
+
+### UI Implementation
+
+```dart
+class UserPage extends StatelessWidget {
+  final String userId;
+
+  const UserPage({Key? key, required this.userId}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (context) => getIt<UserBloc>()
+        ..add(UserEvent.getUser(userId)),
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('User Details'),
+          actions: [
+            BlocBuilder<UserBloc, UserState>(
+              builder: (context, state) {
+                return IconButton(
+                  icon: const Icon(Icons.refresh),
+                  onPressed: () {
+                    context.read<UserBloc>().add(const UserEvent.refreshUser());
+                  },
+                );
+              },
+            ),
+          ],
+        ),
+        body: BlocBuilder<UserBloc, UserState>(
+          builder: (context, state) {
+            return state.maybeWhen(
+              initial: () => const SizedBox(),
+              loading: () => const Center(child: CircularProgressIndicator()),
+              loaded: (user) => UserDetailsWidget(user: user),
+              error: (failure) => ErrorWidget(failure: failure),
+              orElse: () => const SizedBox(),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+```
+
+### Dependency Registration
+
+```dart
+final getIt = GetIt.instance;
+
+void initDependencies() {
+  getIt.registerLazySingleton<NetworkInfo>(() => NetworkInfoImpl(getIt()));
+  getIt.registerLazySingleton<UserRemoteDataSource>(
+    () => UserRemoteDataSourceImpl(client: getIt()),
+  );
+  getIt.registerLazySingleton<UserLocalDataSource>(
+    () => UserLocalDataSourceImpl(sharedPreferences: getIt()),
+  );
+  getIt.registerLazySingleton<UserRepository>(() => UserRepositoryImpl(
+    remoteDataSource: getIt(),
+    localDataSource: getIt(),
+    networkInfo: getIt(),
+  ));
+  getIt.registerLazySingleton(() => GetUser(getIt()));
+  getIt.registerFactory(() => UserBloc(getUser: getIt()));
+}
+```
+
+Refer to official Flutter and flutter_bloc documentation for more detailed implementation guidelines. Additional patterns (widget testing, API integration with Dio, deployment) are in the [Flutter Development Patterns](https://developertoolkit.ai/en/cookbook/mobile-development/flutter/) cookbook at developertoolkit.ai.
