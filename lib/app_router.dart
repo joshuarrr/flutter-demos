@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter_demos/core/navigation/wide_back_page.dart';
 import 'package:flutter_demos/demos/dashbook_demo/presentation/pages/dashbook_demo_page.dart';
 import 'package:flutter_demos/demos/design_system/presentation/pages/design_system_page.dart';
-import 'package:flutter_demos/demos/hello_demo/presentation/pages/hello_page.dart';
+import 'package:flutter_demos/demos/bottom_sheet_demo/presentation/pages/bottom_sheet_page.dart';
 import 'package:flutter_demos/shell/presentation/pages/demo_list_page.dart';
 
 /// Application-level router.
@@ -29,9 +29,9 @@ final goRouter = GoRouter(
       ),
     ),
     GoRoute(
-      path: '/demos/hello_demo',
+      path: '/demos/bottom_sheet_demo',
       pageBuilder: (context, state) => const WideBackPage(
-        child: HelloPage(),
+        child: BottomSheetPage(),
       ),
     ),
   ],

@@ -1,7 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import 'package:flutter_demos/core/error/failures.dart';
-import 'package:flutter_demos/demos/hello_demo/domain/entities/hello_message.dart';
+import 'package:flutter_demos/demos/bottom_sheet_demo/domain/entities/hello_message.dart';
 
 part 'hello_state.freezed.dart';
 

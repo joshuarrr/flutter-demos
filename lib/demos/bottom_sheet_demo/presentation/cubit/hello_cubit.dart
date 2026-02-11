@@ -1,8 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:flutter_demos/core/use_case.dart';
-import 'package:flutter_demos/demos/hello_demo/domain/use_cases/get_hello_message.dart';
-import 'package:flutter_demos/demos/hello_demo/presentation/cubit/hello_state.dart';
+import 'package:flutter_demos/demos/bottom_sheet_demo/domain/use_cases/get_hello_message.dart';
+import 'package:flutter_demos/demos/bottom_sheet_demo/presentation/cubit/hello_state.dart';
 
 /// Cubit that loads a greeting via [GetHelloMessage].
 ///

@@ -4,16 +4,16 @@ import 'package:get_it/get_it.dart';
 
 import 'package:flutter_demos/core/constants/spacing.dart';
 import 'package:flutter_demos/core/widgets/drops_back_button.dart';
-import 'package:flutter_demos/demos/hello_demo/presentation/cubit/hello_cubit.dart';
-import 'package:flutter_demos/demos/hello_demo/presentation/widgets/items_bottom_sheet.dart';
-import 'package:flutter_demos/demos/hello_demo/presentation/widgets/items_list.dart';
+import 'package:flutter_demos/demos/bottom_sheet_demo/presentation/cubit/hello_cubit.dart';
+import 'package:flutter_demos/demos/bottom_sheet_demo/presentation/widgets/items_bottom_sheet.dart';
+import 'package:flutter_demos/demos/bottom_sheet_demo/presentation/widgets/items_list.dart';
 
-/// Screen for the hello demo.
+/// Screen for the bottom sheet demo.
 ///
 /// Provides [HelloCubit] via [BlocProvider] to validate the full DI + data
 /// flow, then displays buttons that open bottom sheets of varying sizes.
-class HelloPage extends StatelessWidget {
-  const HelloPage({super.key});
+class BottomSheetPage extends StatelessWidget {
+  const BottomSheetPage({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +22,7 @@ class HelloPage extends StatelessWidget {
       child: Scaffold(
         appBar: AppBar(
           leading: const DropsBackButton(),
-          title: const Text('Hello Demo'),
+          title: const Text('Bottom Sheets'),
         ),
         body: Padding(
           padding: const EdgeInsets.all(AppSpacing.md),

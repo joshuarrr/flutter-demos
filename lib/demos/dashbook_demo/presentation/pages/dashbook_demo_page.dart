@@ -6,9 +6,9 @@ import 'package:flutter_demos/core/constants/sizing.dart';
 import 'package:flutter_demos/core/theme/app_theme.dart';
 import 'package:flutter_demos/core/widgets/drops_back_button.dart';
 import 'package:flutter_demos/core/widgets/tertiary_circle_button.dart';
-import 'package:flutter_demos/demos/hello_demo/presentation/widgets/items_bottom_sheet.dart';
-import 'package:flutter_demos/demos/hello_demo/presentation/widgets/items_list.dart';
-import 'package:flutter_demos/demos/hello_demo/presentation/widgets/list_item.dart';
+import 'package:flutter_demos/demos/bottom_sheet_demo/presentation/widgets/items_bottom_sheet.dart';
+import 'package:flutter_demos/demos/bottom_sheet_demo/presentation/widgets/items_list.dart';
+import 'package:flutter_demos/demos/bottom_sheet_demo/presentation/widgets/list_item.dart';
 
 /// Custom decorator: padding + card-style background. Shows off Dashbook's
 /// [Decorator] API (custom layout/background per story).
@@ -163,7 +163,7 @@ This story uses a **custom decorator** (padding + card background) and the **See
 ''',
           pinInfo: false,
           codeLink:
-              'https://github.com/joshua/flutter-demos/blob/main/lib/demos/hello_demo/presentation/widgets/items_bottom_sheet.dart',
+              'https://github.com/joshua/flutter-demos/blob/main/lib/demos/bottom_sheet_demo/presentation/widgets/items_bottom_sheet.dart',
         );
   }
 

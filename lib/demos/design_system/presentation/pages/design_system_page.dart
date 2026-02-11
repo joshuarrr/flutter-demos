@@ -7,11 +7,9 @@ import 'package:flutter_demos/core/constants/sizing.dart';
 import 'package:flutter_demos/core/theme/app_theme.dart';
 import 'package:flutter_demos/core/widgets/drops_back_button.dart';
 import 'package:flutter_demos/core/widgets/tertiary_circle_button.dart';
-import 'package:flutter_demos/demos/hello_demo/presentation/widgets/items_bottom_sheet.dart';
-import 'package:flutter_demos/demos/hello_demo/presentation/widgets/items_list.dart';
-import 'package:flutter_demos/demos/hello_demo/presentation/widgets/list_item.dart';
-import 'package:flutter_demos/shell/demo_registry.dart';
-import 'package:flutter_demos/shell/presentation/widgets/demo_tile.dart';
+import 'package:flutter_demos/demos/bottom_sheet_demo/presentation/widgets/items_bottom_sheet.dart';
+import 'package:flutter_demos/demos/bottom_sheet_demo/presentation/widgets/items_list.dart';
+import 'package:flutter_demos/demos/bottom_sheet_demo/presentation/widgets/list_item.dart';
 
 /// In-app Storybook for the Drops design system.
 ///
@@ -106,25 +104,6 @@ class DesignSystemPage extends StatelessWidget {
           name: 'DropsBackButton',
           description: 'Drops-style circular back button for AppBar.leading.',
           builder: (context) => const DropsBackButton(),
-        ),
-        Story(
-          name: 'DemoTile',
-          description: 'Demo list tile with configurable title and description.',
-          builder: (context) => DemoTile(
-            descriptor: DemoDescriptor(
-              id: 'preview',
-              title: context.knobs.text(
-                label: 'Title',
-                initial: 'Demo Title',
-              ),
-              description: context.knobs.text(
-                label: 'Description',
-                initial: 'A brief description of what this demo shows.',
-              ),
-              icon: Icons.widgets,
-              routePath: '/preview',
-            ),
-          ),
         ),
         Story(
           name: 'ListItem',

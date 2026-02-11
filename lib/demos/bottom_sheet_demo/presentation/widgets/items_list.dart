@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:flutter_demos/core/constants/spacing.dart';
-import 'package:flutter_demos/demos/hello_demo/presentation/widgets/list_item.dart';
+import 'package:flutter_demos/demos/bottom_sheet_demo/presentation/widgets/list_item.dart';
 
 /// A list with an optional header and rows built from [ListItem].
 ///

@@ -14,8 +14,8 @@ import 'package:flutter_demos/core/widgets/drops_back_button_use_case.dart'
     as _flutter_demos_core_widgets_drops_back_button_use_case;
 import 'package:flutter_demos/core/widgets/tertiary_circle_button_use_case.dart'
     as _flutter_demos_core_widgets_tertiary_circle_button_use_case;
-import 'package:flutter_demos/demos/hello_demo/presentation/widgets/items_bottom_sheet_use_case.dart'
-    as _flutter_demos_demos_hello_demo_presentation_widgets_items_bottom_sheet_use_case;
+import 'package:flutter_demos/demos/bottom_sheet_demo/presentation/widgets/items_bottom_sheet_use_case.dart'
+    as _flutter_demos_demos_bottom_sheet_demo_presentation_widgets_items_bottom_sheet_use_case;
 import 'package:flutter_demos/shell/presentation/widgets/demo_tile_use_case.dart'
     as _flutter_demos_shell_presentation_widgets_demo_tile_use_case;
 import 'package:widgetbook/widgetbook.dart' as _widgetbook;
@@ -62,7 +62,7 @@ final directories = <_widgetbook.WidgetbookNode>[
     name: 'demos',
     children: [
       _widgetbook.WidgetbookFolder(
-        name: 'hello_demo',
+        name: 'bottom_sheet_demo',
         children: [
           _widgetbook.WidgetbookFolder(
             name: 'presentation',
@@ -76,7 +76,7 @@ final directories = <_widgetbook.WidgetbookNode>[
                       _widgetbook.WidgetbookUseCase(
                         name: 'Default',
                         builder:
-                            _flutter_demos_demos_hello_demo_presentation_widgets_items_bottom_sheet_use_case
+                            _flutter_demos_demos_bottom_sheet_demo_presentation_widgets_items_bottom_sheet_use_case
                                 .defaultItemsBottomSheet,
                       ),
                     ],

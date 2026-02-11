@@ -44,11 +44,11 @@ List<DemoDescriptor> get allDemos => const [
         tileColor: DropsBrandColors.catalogTileBurgundy,
       ),
       DemoDescriptor(
-        id: 'hello_demo',
+        id: 'bottom_sheet_demo',
         title: 'Bottom Sheets',
         description:
             'Modal bottom sheets at various list sizes, including a full-height draggable sheet.',
         icon: Icons.drag_handle,
-        routePath: '/demos/hello_demo',
+        routePath: '/demos/bottom_sheet_demo',
       ),
     ];
