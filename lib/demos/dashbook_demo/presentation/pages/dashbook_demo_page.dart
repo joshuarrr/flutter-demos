@@ -6,6 +6,7 @@ import 'package:flutter_demos/core/constants/sizing.dart';
 import 'package:flutter_demos/core/theme/app_theme.dart';
 import 'package:flutter_demos/core/widgets/drops_back_button.dart';
 import 'package:flutter_demos/core/widgets/tertiary_circle_button.dart';
+import 'package:flutter_demos/demos/bottom_sheet_demo/domain/entities/bottom_sheet_item.dart';
 import 'package:flutter_demos/demos/bottom_sheet_demo/presentation/widgets/items_bottom_sheet.dart';
 import 'package:flutter_demos/demos/bottom_sheet_demo/presentation/widgets/items_list.dart';
 import 'package:flutter_demos/demos/bottom_sheet_demo/presentation/widgets/list_item.dart';
@@ -110,9 +111,19 @@ class _DashbookDemoPageState extends State<DashbookDemoPage> {
         .add('default', (ctx) {
           final count =
               ctx.numberProperty('Item count', 5).round().clamp(1, 30);
+          final items = List<BottomSheetItem>.generate(
+            count,
+            (i) {
+              final n = i + 1;
+              return BottomSheetItem(
+                title: 'Item $n',
+                subtitle: 'Description for item $n',
+              );
+            },
+          );
           return ItemsList(
             header: ctx.textProperty('Header', '5 Items'),
-            itemCount: count,
+            items: items,
           );
         });
 
@@ -133,13 +144,23 @@ class _DashbookDemoPageState extends State<DashbookDemoPage> {
                           5;
                   final header =
                       '$count ${count == 1 ? 'Item' : 'Items'}';
+                  final items = List<BottomSheetItem>.generate(
+                    count,
+                    (i) {
+                      final n = i + 1;
+                      return BottomSheetItem(
+                        title: 'Item $n',
+                        subtitle: 'Description for item $n',
+                      );
+                    },
+                  );
                   showModalBottomSheet<void>(
                     context: context,
                     showDragHandle: true,
                     builder: (_) => ItemsBottomSheet(
                       child: ItemsList(
                         header: header,
-                        itemCount: count,
+                        items: items,
                       ),
                     ),
                   );
@@ -154,7 +175,7 @@ class _DashbookDemoPageState extends State<DashbookDemoPage> {
 The bottom sheet is built from three widgets:
 
 - **ListItem** — A single row: leading circle badge, title, subtitle. Use in any list.
-- **ItemsList** — Optional header plus a scrollable list of `ListItem` rows. Takes `header`, `itemCount`, and optional `scrollController` (for `DraggableScrollableSheet`).
+- **ItemsList** — Optional header plus a scrollable list of `ListItem` rows. Takes `header`, `items` (list of [BottomSheetItem]), and optional `scrollController` (for `DraggableScrollableSheet`).
 - **ItemsBottomSheet** — Wraps content in `SafeArea`. Use as the child of `showModalBottomSheet` (and optionally inside `DraggableScrollableSheet`).
 
 **Usage:** Set **Item count** in the properties panel, then tap **Show bottom sheet** to open the drawer. Use the theme toggle in the toolbar to see light/dark.

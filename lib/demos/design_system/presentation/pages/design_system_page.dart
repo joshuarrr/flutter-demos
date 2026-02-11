@@ -7,6 +7,7 @@ import 'package:flutter_demos/core/constants/sizing.dart';
 import 'package:flutter_demos/core/theme/app_theme.dart';
 import 'package:flutter_demos/core/widgets/drops_back_button.dart';
 import 'package:flutter_demos/core/widgets/tertiary_circle_button.dart';
+import 'package:flutter_demos/demos/bottom_sheet_demo/domain/entities/bottom_sheet_item.dart';
 import 'package:flutter_demos/demos/bottom_sheet_demo/presentation/widgets/items_bottom_sheet.dart';
 import 'package:flutter_demos/demos/bottom_sheet_demo/presentation/widgets/items_list.dart';
 import 'package:flutter_demos/demos/bottom_sheet_demo/presentation/widgets/list_item.dart';
@@ -26,7 +27,7 @@ class DesignSystemPage extends StatelessWidget {
       routes: [
         GoRoute(
           path: '/',
-          builder: (_, __) => Scaffold(
+          builder: (context, _) => Scaffold(
             body: SafeArea(
               child: ClipRect(
                 child: LayoutBuilder(
@@ -46,13 +47,13 @@ class DesignSystemPage extends StatelessWidget {
         ),
         GoRoute(
           path: '/preview',
-          builder: (_, __) => const Scaffold(
+          builder: (context, _) => const Scaffold(
             body: Center(child: Text('Preview')),
           ),
         ),
         GoRoute(
           path: '/:path',
-          builder: (_, __) => const Scaffold(
+          builder: (context, _) => const Scaffold(
             body: Center(child: Text('Preview')),
           ),
         ),
@@ -120,33 +121,59 @@ class DesignSystemPage extends StatelessWidget {
         Story(
           name: 'ItemsList',
           description: 'List with header and list of ListItem rows.',
-          builder: (context) => ItemsList(
-            header: context.knobs.text(
-              label: 'Header',
-              initial: '5 Items',
-            ),
-            itemCount: context.knobs.sliderInt(
+          builder: (context) {
+            final count = context.knobs.sliderInt(
               label: 'Item count',
               initial: 5,
               min: 1,
               max: 30,
-            ),
-          ),
+            );
+            final items = List<BottomSheetItem>.generate(
+              count,
+              (i) {
+                final n = i + 1;
+                return BottomSheetItem(
+                  title: 'Item $n',
+                  subtitle: 'Description for item $n',
+                );
+              },
+            );
+            return ItemsList(
+              header: context.knobs.text(
+                label: 'Header',
+                initial: '5 Items',
+              ),
+              items: items,
+            );
+          },
         ),
         Story(
           name: 'ItemsBottomSheet',
           description: 'Bottom sheet wrapper (SafeArea + child).',
-          builder: (context) => ItemsBottomSheet(
-            child: ItemsList(
-              header: '5 Items',
-              itemCount: context.knobs.sliderInt(
-                label: 'Item count',
-                initial: 5,
-                min: 1,
-                max: 30,
+          builder: (context) {
+            final count = context.knobs.sliderInt(
+              label: 'Item count',
+              initial: 5,
+              min: 1,
+              max: 30,
+            );
+            final items = List<BottomSheetItem>.generate(
+              count,
+              (i) {
+                final n = i + 1;
+                return BottomSheetItem(
+                  title: 'Item $n',
+                  subtitle: 'Description for item $n',
+                );
+              },
+            );
+            return ItemsBottomSheet(
+              child: ItemsList(
+                header: '5 Items',
+                items: items,
               ),
-            ),
-          ),
+            );
+          },
         ),
       ],
     ),

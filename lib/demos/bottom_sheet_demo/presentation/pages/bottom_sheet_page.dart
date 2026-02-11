@@ -4,62 +4,101 @@ import 'package:get_it/get_it.dart';
 
 import 'package:flutter_demos/core/constants/spacing.dart';
 import 'package:flutter_demos/core/widgets/drops_back_button.dart';
-import 'package:flutter_demos/demos/bottom_sheet_demo/presentation/cubit/hello_cubit.dart';
+import 'package:flutter_demos/demos/bottom_sheet_demo/domain/entities/bottom_sheet_item.dart';
+import 'package:flutter_demos/demos/bottom_sheet_demo/presentation/cubit/bottom_sheet_cubit.dart';
+import 'package:flutter_demos/demos/bottom_sheet_demo/presentation/cubit/bottom_sheet_state.dart';
 import 'package:flutter_demos/demos/bottom_sheet_demo/presentation/widgets/items_bottom_sheet.dart';
 import 'package:flutter_demos/demos/bottom_sheet_demo/presentation/widgets/items_list.dart';
 
+/// Preset item counts for the bottom sheet demo buttons.
+const List<int> _presetItemCounts = [1, 3, 5, 15, 30];
+
+/// Item count at which the sheet is shown full-height (draggable).
+const int _fullHeightItemCount = 30;
+
 /// Screen for the bottom sheet demo.
 ///
-/// Provides [HelloCubit] via [BlocProvider] to validate the full DI + data
-/// flow, then displays buttons that open bottom sheets of varying sizes.
+/// Provides [BottomSheetCubit] via [BlocProvider]. Data flows from repository
+/// through use case into cubit state; the page consumes state and passes
+/// item lists into bottom sheets.
 class BottomSheetPage extends StatelessWidget {
   const BottomSheetPage({super.key});
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => GetIt.I<HelloCubit>()..loadMessage(),
+      create: (_) => GetIt.I<BottomSheetCubit>()..loadItems(),
       child: Scaffold(
         appBar: AppBar(
           leading: const DropsBackButton(),
           title: const Text('Bottom Sheets'),
         ),
-        body: Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _sheetButton(context, label: '1 Item', itemCount: 1),
-              const SizedBox(height: AppSpacing.sm),
-              _sheetButton(context, label: '3 Items', itemCount: 3),
-              const SizedBox(height: AppSpacing.sm),
-              _sheetButton(context, label: '5 Items', itemCount: 5),
-              const SizedBox(height: AppSpacing.sm),
-              _sheetButton(context, label: '15 Items', itemCount: 15),
-              const SizedBox(height: AppSpacing.sm),
-              _sheetButton(context, label: '30 Items (full)', itemCount: 30),
-            ],
-          ),
+        body: BlocBuilder<BottomSheetCubit, BottomSheetState>(
+          builder: (context, state) {
+            return state.when(
+              initial: () => const Center(child: CircularProgressIndicator()),
+              loading: () => const Center(child: CircularProgressIndicator()),
+              loaded: (items) => _buildLoadedBody(context, items),
+              error: (failure) => Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  child: Text(
+                    failure.message,
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ),
+            );
+          },
         ),
+      ),
+    );
+  }
+
+  Widget _buildLoadedBody(BuildContext context, List<BottomSheetItem> items) {
+    return Padding(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var i = 0; i < _presetItemCounts.length; i++) ...[
+            if (i > 0) const SizedBox(height: AppSpacing.sm),
+            _sheetButton(
+              context,
+              items: items,
+              count: _presetItemCounts[i],
+            ),
+          ],
+        ],
       ),
     );
   }
 
   Widget _sheetButton(
     BuildContext context, {
-    required String label,
-    required int itemCount,
+    required List<BottomSheetItem> items,
+    required int count,
   }) {
+    final label = count == 1
+        ? '1 Item'
+        : count == _fullHeightItemCount
+            ? '30 Items (full)'
+            : '$count Items';
     return FilledButton(
-      onPressed: () => _showItemsSheet(context, itemCount: itemCount),
+      onPressed: () => _showItemsSheet(context, items: items, count: count),
       child: Text(label),
     );
   }
 
-  void _showItemsSheet(BuildContext context, {required int itemCount}) {
-    final isFullHeight = itemCount >= 30;
+  void _showItemsSheet(
+    BuildContext context, {
+    required List<BottomSheetItem> items,
+    required int count,
+  }) {
+    final subset = items.take(count).toList();
+    final isFullHeight = count >= _fullHeightItemCount;
     final header =
-        '$itemCount ${itemCount == 1 ? 'Item' : 'Items'}';
+        '$count ${count == 1 ? 'Item' : 'Items'}';
 
     showModalBottomSheet<void>(
       context: context,
@@ -74,7 +113,7 @@ class BottomSheetPage extends StatelessWidget {
               builder: (context, scrollController) => ItemsBottomSheet(
                 child: ItemsList(
                   header: header,
-                  itemCount: itemCount,
+                  items: subset,
                   scrollController: scrollController,
                 ),
               ),
@@ -82,7 +121,7 @@ class BottomSheetPage extends StatelessWidget {
           : ItemsBottomSheet(
               child: ItemsList(
                 header: header,
-                itemCount: itemCount,
+                items: subset,
               ),
             ),
     );

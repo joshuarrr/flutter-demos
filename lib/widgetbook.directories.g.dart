@@ -16,8 +16,6 @@ import 'package:flutter_demos/core/widgets/tertiary_circle_button_use_case.dart'
     as _flutter_demos_core_widgets_tertiary_circle_button_use_case;
 import 'package:flutter_demos/demos/bottom_sheet_demo/presentation/widgets/items_bottom_sheet_use_case.dart'
     as _flutter_demos_demos_bottom_sheet_demo_presentation_widgets_items_bottom_sheet_use_case;
-import 'package:flutter_demos/shell/presentation/widgets/demo_tile_use_case.dart'
-    as _flutter_demos_shell_presentation_widgets_demo_tile_use_case;
 import 'package:widgetbook/widgetbook.dart' as _widgetbook;
 
 final directories = <_widgetbook.WidgetbookNode>[
@@ -80,32 +78,6 @@ final directories = <_widgetbook.WidgetbookNode>[
                                 .defaultItemsBottomSheet,
                       ),
                     ],
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ],
-      ),
-    ],
-  ),
-  _widgetbook.WidgetbookFolder(
-    name: 'shell',
-    children: [
-      _widgetbook.WidgetbookFolder(
-        name: 'presentation',
-        children: [
-          _widgetbook.WidgetbookFolder(
-            name: 'widgets',
-            children: [
-              _widgetbook.WidgetbookComponent(
-                name: 'DemoTile',
-                useCases: [
-                  _widgetbook.WidgetbookUseCase(
-                    name: 'Default',
-                    builder:
-                        _flutter_demos_shell_presentation_widgets_demo_tile_use_case
-                            .defaultDemoTile,
                   ),
                 ],
               ),
