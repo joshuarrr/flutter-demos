@@ -6,6 +6,7 @@ import 'package:flutter_demos/core/constants/spacing.dart';
 import 'package:flutter_demos/core/widgets/drops_back_button.dart';
 import 'package:flutter_demos/demos/hello_demo/presentation/cubit/hello_cubit.dart';
 import 'package:flutter_demos/demos/hello_demo/presentation/widgets/items_bottom_sheet.dart';
+import 'package:flutter_demos/demos/hello_demo/presentation/widgets/items_list.dart';
 
 /// Screen for the hello demo.
 ///
@@ -57,6 +58,8 @@ class HelloPage extends StatelessWidget {
 
   void _showItemsSheet(BuildContext context, {required int itemCount}) {
     final isFullHeight = itemCount >= 30;
+    final header =
+        '$itemCount ${itemCount == 1 ? 'Item' : 'Items'}';
 
     showModalBottomSheet<void>(
       context: context,
@@ -69,11 +72,19 @@ class HelloPage extends StatelessWidget {
               maxChildSize: 0.93,
               minChildSize: 0.4,
               builder: (context, scrollController) => ItemsBottomSheet(
-                itemCount: itemCount,
-                scrollController: scrollController,
+                child: ItemsList(
+                  header: header,
+                  itemCount: itemCount,
+                  scrollController: scrollController,
+                ),
               ),
             )
-          : ItemsBottomSheet(itemCount: itemCount),
+          : ItemsBottomSheet(
+              child: ItemsList(
+                header: header,
+                itemCount: itemCount,
+              ),
+            ),
     );
   }
 }

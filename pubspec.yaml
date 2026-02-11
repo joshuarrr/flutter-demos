@@ -42,6 +42,8 @@ dependencies:
   equatable: ^2.0.8
   widgetbook: ^3.21.0
   widgetbook_annotation: ^3.10.0
+  storybook_flutter: ^0.14.1
+  dashbook: ^0.1.17
 
 dev_dependencies:
   flutter_test:

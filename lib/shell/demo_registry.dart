@@ -27,6 +27,14 @@ class DemoDescriptor {
 /// Single source of truth for available demos.
 List<DemoDescriptor> get allDemos => const [
       DemoDescriptor(
+        id: 'dashbook_demo',
+        title: 'Dashbook',
+        description:
+            'In-app widget catalog with Drops theme; Storybook-style stories and properties.',
+        icon: Icons.auto_stories,
+        routePath: '/demos/dashbook_demo',
+      ),
+      DemoDescriptor(
         id: 'design_system',
         title: 'storybook_flutter',
         description:
