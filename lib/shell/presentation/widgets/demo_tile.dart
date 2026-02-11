@@ -16,6 +16,7 @@ class DemoTile extends StatelessWidget {
 
     return Card(
       margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+      color: descriptor.tileColor,
       child: ListTile(
         leading: Icon(
           descriptor.icon,
