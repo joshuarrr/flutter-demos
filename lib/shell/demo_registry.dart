@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import 'package:flutter_demos/core/theme/brand_colors.dart';
-
 /// Describes a single demo entry for the shell's demo list.
 ///
 /// Adding a new demo = one new [DemoDescriptor] in [allDemos] and one
@@ -12,7 +10,6 @@ class DemoDescriptor {
   final String description;
   final IconData icon;
   final String routePath;
-  final Color? tileColor;
 
   const DemoDescriptor({
     required this.id,
@@ -20,7 +17,6 @@ class DemoDescriptor {
     required this.description,
     required this.icon,
     required this.routePath,
-    this.tileColor,
   });
 }
 
@@ -41,7 +37,6 @@ List<DemoDescriptor> get allDemos => const [
             'In-app component catalog for Drops widgets: buttons, tiles, bottom sheets.',
         icon: Icons.palette,
         routePath: '/demos/design_system',
-        tileColor: DropsBrandColors.catalogTileBurgundy,
       ),
       DemoDescriptor(
         id: 'bottom_sheet_demo',

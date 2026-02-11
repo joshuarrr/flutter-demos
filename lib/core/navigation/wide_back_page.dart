@@ -159,8 +159,12 @@ class _WideBackGestureDetectorState extends State<_WideBackGestureDetector> {
 class _BackGestureController {
   final _WideBackRoute<dynamic> route;
 
-  _BackGestureController({required this.route}) {
-    route.navigator!.didStartUserGesture();
+  /// Captured at gesture start so it remains valid after the route is popped.
+  final NavigatorState navigator;
+
+  _BackGestureController({required this.route})
+      : navigator = route.navigator! {
+    navigator.didStartUserGesture();
   }
 
   void dragUpdate(double delta) {
@@ -171,27 +175,39 @@ class _BackGestureController {
     const minFlingVelocity = 1.0; // animation-value per second
 
     final controller = route.animationController;
+    final bool shouldPop;
 
     if (velocity.abs() >= minFlingVelocity) {
-      // Strong swipe — fling in the swipe direction.
+      // Positive velocity = swiping right (back); negative = swiping left.
+      shouldPop = velocity > 0;
+    } else {
+      shouldPop = controller.value <= 0.5;
+    }
+
+    // Tell the Navigator (and GoRouter) the route is being removed *before*
+    // driving the dismiss animation — mirrors CupertinoBackGestureController.
+    if (shouldPop) {
+      navigator.pop();
+    }
+
+    // Drive the animation to its final position.
+    if (velocity.abs() >= minFlingVelocity) {
       controller.fling(velocity: -velocity);
-    } else if (controller.value <= 0.5) {
-      // Past the halfway point — complete the pop.
+    } else if (shouldPop) {
       controller.fling(velocity: -1.0);
     } else {
-      // Not far enough — snap back.
       controller.fling(velocity: 1.0);
     }
 
     if (controller.isAnimating) {
       late final AnimationStatusListener listener;
       listener = (status) {
-        route.navigator?.didStopUserGesture();
+        navigator.didStopUserGesture();
         controller.removeStatusListener(listener);
       };
       controller.addStatusListener(listener);
     } else {
-      route.navigator?.didStopUserGesture();
+      navigator.didStopUserGesture();
     }
   }
 }

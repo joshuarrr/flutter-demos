@@ -37,6 +37,4 @@ class DropsBrandColors {
   /// Notification badge yellow.
   static const notificationYellow = Color(0xFFE4CE53);
 
-  /// Dark red/burgundy — used for the storybook catalog tile in the demo list.
-  static const catalogTileBurgundy = Color(0xFF251419);
 }
